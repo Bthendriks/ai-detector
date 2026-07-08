@@ -146,6 +146,7 @@ class DetectorConfig:
     yolo: YoloConfig | None = None
     vlm: VLMConfig | list[VLMConfig] | None = None
     exporters: ExportersConfig | None = None
+    camera_id: str | None = None
 
 
 @dataclass(kw_only=True)

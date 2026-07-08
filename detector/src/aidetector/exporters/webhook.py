@@ -44,6 +44,7 @@ class WebhookExporter(Exporter[WebhookConfig]):
         video_crf: int = 28,
         export_rejected: bool = False,
         crop_padding: float = 0.1,
+        camera_id: str | None = None,
     ):
         super().__init__(
             confidence,
@@ -60,6 +61,7 @@ class WebhookExporter(Exporter[WebhookConfig]):
             video_crf,
             export_rejected,
             crop_padding,
+            camera_id,
         )
         self.confidence = confidence
         self.url = url
@@ -73,6 +75,7 @@ class WebhookExporter(Exporter[WebhookConfig]):
         self.video_width = video_width
         self.video_crf = video_crf
         self.crop_padding = crop_padding
+        self.camera_id = camera_id
         self.logger = logging.getLogger(self.__class__.__name__)
 
     @classmethod
@@ -93,6 +96,7 @@ class WebhookExporter(Exporter[WebhookConfig]):
             video_crf=exporter.video_crf,
             export_rejected=exporter.export_rejected,
             crop_padding=exporter.crop_padding,
+            camera_id=detector.camera_id,
         )
 
     def get_file(self, detection: Detection, detections: list[Detection]):
@@ -162,6 +166,11 @@ class WebhookExporter(Exporter[WebhookConfig]):
             "timestamp": best_detection.date.isoformat(),
             "duration": (detections[-1].date - detections[0].date).total_seconds(),
             "validated": validated,
+            "camera_id": self.camera_id,         
+            "label": max(                        
+                best_detection.confidence,
+                key=lambda k: best_detection.confidence[k],
+            ) if best_detection.confidence else None,
         }
         if self.data_type == "base64":
             if self.include_image:
